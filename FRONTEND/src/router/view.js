@@ -33,6 +33,7 @@ const router = createRouter({
       component: ProvidersView,
       meta: {
         requiredAuth: true,
+        requiresAdmin: true,
         title: "Provider View - Nutritious Meal Program",
       },
     },
@@ -42,6 +43,7 @@ const router = createRouter({
       component: ProviderAddView,
       meta: {
         requiredAuth: true,
+        requiresAdmin: true,
         title: "Provider Create - Nutritious Meal Program",
       },
     },
@@ -51,6 +53,7 @@ const router = createRouter({
       component: ProviderEditView,
       meta: {
         requiredAuth: true,
+        requiresAdmin: true,
         title: "Provider Edit - Nutritious Meal Program",
       },
     },
@@ -58,6 +61,7 @@ const router = createRouter({
 });
 router.beforeEach((to) => {
   const authenticated = isAuthenticated();
+  const user = JSON.parse(localStorage.getItem("user") || "null");
   if (to.meta.guessOnly && authenticated) {
     return { name: "dashboard" };
   }
@@ -67,8 +71,10 @@ router.beforeEach((to) => {
       query: { redirect: to.fullPath },
     };
   }
+  if (to.meta.requiresAdmin && user?.role !== "administrator") {
+    console.log("ADMIN CHECK FAILED!");
+    return { name: "dashboard" };
+  }
+  console.log("Router guard passed!");
 });
-// router.afterEach((to, failed){
-
-// })
 export default router;

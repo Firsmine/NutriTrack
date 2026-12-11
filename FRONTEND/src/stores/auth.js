@@ -20,6 +20,7 @@ async function login(email, password) {
     user.value = data.user || {
       name: data.name,
       email: data.email,
+      role: data.role,
     };
     token.value = data.token;
 

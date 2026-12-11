@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Provider;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ProviderController extends Controller
 {
     public function index(Request $request){
-        $admin = $request->user()->where('role', 'admin');
+        $admin = $request->user()->where('role', 'administrator');
         if (!$admin){
             return response()->json([
                 'status'=>'Error',
@@ -23,7 +24,7 @@ class ProviderController extends Controller
         ], 200);
     }
     public function show(Request $request, $id){
-        $admin = $request->user()->where('role', 'admin');
+        $admin = $request->user()->where('role', 'administrator');
         if (!$admin){
             return response()->json([
                 'status'=>'Error',
@@ -38,7 +39,7 @@ class ProviderController extends Controller
         ], 200);
     }
     public function store(Request $request){
-        $admin = $request->user()->where('role', 'admin');
+        $admin = $request->user()->where('role', 'administrator');
         if (!$admin){
             return response()->json([
                 'status'=>'Error',
@@ -59,8 +60,8 @@ class ProviderController extends Controller
             'data'=>$provider
         ], 201);
     }
-    public function update(Request $request, $id){
-        $admin = $request->user()->where('role', 'admin');
+    public function update(Request $request,  $id){
+        $admin = $request->user()->where('role', 'administrator');
         if (!$admin){
             return response()->json([
                 'status'=>'Error',
@@ -71,7 +72,7 @@ class ProviderController extends Controller
             'name'=>'nullable|string',
             'contact_person'=>'nullable|string',
             'phone'=>'nullable|numeric',
-            'email'=>'nullable|email|unique:providers,email',
+            'email'=>['nullable', 'email', Rule::unique('providers', 'email')->ignore($id),],
             'address'=>'nullable|string',
             'status'=>'nullable|in:active,inactive'
         ]);
@@ -84,7 +85,7 @@ class ProviderController extends Controller
         ], 200);
     }
     public function destroy(Request $request, $id){
-        $admin = $request->user()->where('role', 'admin');
+        $admin = $request->user()->where('role', 'administrator');
         if (!$admin){
             return response()->json([
                 'status'=>'Error',
