@@ -39,28 +39,6 @@ class AnalyticalController extends Controller
             ->groupBy('providers.id', 'providers.name');
     }
     public function score(){
-        $provider = Provider::get(['id','name']);
-        return response()->json([
-            'status'=>'Success',
-            'message'=>"Provider’s scores retrieved successful",
-            'data'=>[
-                'provider' =>$provider->map(function($item){
-                    $provider_issue = Provider::with('activity.issue')->count();
-                    $provider_rating = Provider::with('activity.rating')->count();
-                    $query = Rating::with('activity');
-                    $score = $query->SUM('score');
-                    return[
-                    'provider_id'=>$item->id,
-                    'provider_name'=>$item->name,
-                    'score' =>$score,
-                    'total_ratings' =>$provider_rating,
-                    'total_issues' =>$provider_issue
-                ];
-                }),
-                ]
-        ], 200);
-    }
-    public function ranking(){
         $data = $this->baseProviderQuery()
             ->orderBy('providers.id')
             ->get()
@@ -75,6 +53,25 @@ class AnalyticalController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Provider’s scores retrieved successful',
+            'data' => $data,
+        ], 200);
+    }
+    public function ranking(){
+        $data = $this->baseProviderQuery()
+            ->orderByDesc('score')
+            ->orderBy('providers.id')
+            ->get()
+            ->map(fn ($row) => [
+                'provider_id' => (int) $row->provider_id,
+                'provider_name' => $row->provider_name,
+                'score' => (float) $row->score,
+                'total_ratings' => (int) $row->total_ratings,
+                'total_issues' => (int) $row->total_issues,
+            ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Provider’s ranking retrieved successful',
             'data' => $data,
         ], 200);
     }
@@ -98,57 +95,6 @@ class AnalyticalController extends Controller
                 ];
                 }),
                 ]
-        ], 200);
-    }
-
-    public function scoreFail(){
-        $query = Rating::with('activity');
-        $score = $query->selectRaw('SUM(score) as score')->groupBy('activity_id')->get();
-        $score->map(function($item){
-            return[
-            'provider_id'=>$item->id,
-            'provider_name'=>$item->name];
-        });
-        return response()->json([
-            'status'=>'Success',
-            'message'=>"Provider’s scores retrieved successful",
-            'data'=>$score
-        ], 200);
-
-
-
-        // $provider_id = Provider::get('id');
-        // $provider_name = Provider::get('name');
-        $providers = Provider::with('activity');
-        $data= $providers->get();
-        // $activity = Activity::with(['rating','issue'])->get();
-        // $score = $activity
-        //     ->selectRaw('category_id, SUM(amount) as amount')
-        //     ->groupBy('category_id')
-        //     ->get();
-        $data->map(function($providers){
-            foreach($providers as $provider){
-                return $data = [
-                    'provider_id'=>$provider->id,
-                    'provider_name'=>$provider->name,
-                ];
-            }
-        });
-
-        return response()->json([
-            'status'=>'Success',
-            'message'=>"Provider’s scores retrieved successful",
-            'data'=>$score
-        ], 200);
-    }
-
-    public function problematicFail(){
-        $query =Activity::with('ranking.score')->whereHas('provider');
-        $score = $query->orderBy('score', 'desc');
-        return response()->json([
-            'status'=>'Success',
-            'message'=>"Problematic providers retrieved successful",
-            'data'=>$score
         ], 200);
     }
 }
