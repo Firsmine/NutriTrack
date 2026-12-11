@@ -13,6 +13,7 @@ Route::middleware('auth:sanctum')->group(function(){
 
     Route::get('providers', [ProviderController::class, 'index']);
     Route::post('providers', [ProviderController::class, 'store']);
+    Route::get('providers/{id}', [ProviderController::class, 'show']);
     Route::put('providers/{id}', [ProviderController::class, 'update']);
     Route::delete('providers/{id}', [ProviderController::class, 'destroy']);
 

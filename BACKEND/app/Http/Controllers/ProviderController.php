@@ -22,6 +22,21 @@ class ProviderController extends Controller
             'data'=>$providers
         ], 200);
     }
+    public function show(Request $request, $id){
+        $admin = $request->user()->where('role', 'admin');
+        if (!$admin){
+            return response()->json([
+                'status'=>'Error',
+                'message'=>'Unauthenticated',
+            ], 401);
+        }
+        $provider = Provider::findOrFail($id);
+        return response()->json([
+            'status'=>'Success',
+            'message'=>'Provider retrieved successful',
+            'data'=>$provider
+        ], 200);
+    }
     public function store(Request $request){
         $admin = $request->user()->where('role', 'admin');
         if (!$admin){
