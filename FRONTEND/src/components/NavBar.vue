@@ -1,12 +1,19 @@
 <script setup>
 import { useRoute } from "vue-router";
-import { ref } from "vue";
+import { ref, computed } from "vue";
 const route = useRoute();
 
 import { useAuthStore } from "../stores/auth";
 const authStore = useAuthStore();
 const loading = ref(false);
 const errorMessage = ref("");
+
+const isAdmin = computed(() => {
+  const role =
+    authStore.user?.role ??
+    JSON.parse(localStorage.getItem("user") || "null")?.role;
+  return role === "administrator";
+});
 
 async function handleLogout() {
   errorMessage.value = "";
@@ -59,7 +66,7 @@ async function handleLogout() {
         </svg>
         Dashboard
       </RouterLink>
-      <RouterLink to="providers" class="nav-item">
+      <RouterLink v-if="isAdmin" to="providers" class="nav-item">
         <svg
           width="18"
           height="18"
