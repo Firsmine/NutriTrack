@@ -61,25 +61,21 @@ class AnalyticalController extends Controller
         ], 200);
     }
     public function ranking(){
-        $provider = Provider::get(['id','name']);
+        $data = $this->baseProviderQuery()
+            ->orderBy('providers.id')
+            ->get()
+            ->map(fn ($row) => [
+                'provider_id' => (int) $row->provider_id,
+                'provider_name' => $row->provider_name,
+                'score' => (float) $row->score,
+                'total_ratings' => (int) $row->total_ratings,
+                'total_issues' => (int) $row->total_issues,
+            ]);
+
         return response()->json([
-            'status'=>'Success',
-            'message'=>"Provider’s ranking retrieved successful",
-            'data'=>[
-                'provider' =>$provider->map(function($item){
-                    $provider_issue = Provider::with('activity.issue')->count();
-                    $provider_rating = Provider::with('activity.rating')->count();
-                    $query = Rating::with('activity');
-                    $score = $query->SUM('score');
-                    return[
-                    'provider_id'=>$item->id,
-                    'provider_name'=>$item->name,
-                    'score' =>$score,
-                    'total_rating' =>$provider_rating,
-                    'total_issue' =>$provider_issue
-                ];
-                }),
-                ]
+            'status' => 'success',
+            'message' => 'Provider’s scores retrieved successful',
+            'data' => $data,
         ], 200);
     }
     public function problematic(){
