@@ -7,9 +7,37 @@ use App\Models\Issue;
 use App\Models\Provider;
 use App\Models\Rating;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AnalyticalController extends Controller
 {
+    public function baseProviderQuery(){
+        $ratingStats = DB::table('ratings')
+            ->select('activity_id',
+                DB::raw('COUNT(*) as ratings_count'),
+                DB::raw('SUM(score) as score_raw')
+            )->groupBy('activity_id');
+        $issueStats = DB::table('issues')
+            ->select('activity_id',
+                DB::raw('COUNT(*) as issues_count')
+            )->groupBy('activity_id');
+        return DB::table('providers')->whereNull('providers.deleted_at')
+            ->leftJoin('activities', 'activities.provider_id', '=', 'providers.id')
+            ->leftJoinSub($ratingStats, 'r_stats', function ($join) {
+                $join->on('r_stats.activity_id', '=', 'activities.id');
+            })
+            ->leftJoinSub($issueStats, 'i_stats', function ($join) {
+                $join->on('i_stats.activity_id', '=', 'activities.id');
+            })
+            ->select(
+                'providers.id as provider_id',
+                'providers.name as provider_name',
+                DB::raw('COALESCE(ROUND(SUM(r_stats.score_sum) / NULLIF(SUM(r_stats.ratings_count), 0), 2), 0) as score'),
+                DB::raw('COALESCE(SUM(r_stats.ratings_count), 0) as total_ratings'),
+                DB::raw('COALESCE(SUM(i_stats.issues_count), 0) as total_issues')
+            )
+            ->groupBy('providers.id', 'providers.name');
+    }
     public function score(){
         $provider = Provider::get(['id','name']);
         return response()->json([
