@@ -32,7 +32,7 @@ class AnalyticalController extends Controller
             ->select(
                 'providers.id as provider_id',
                 'providers.name as provider_name',
-                DB::raw('COALESCE(ROUND(SUM(r_stats.score_sum) / NULLIF(SUM(r_stats.ratings_count), 0), 2), 0) as score'),
+                DB::raw('COALESCE(ROUND(SUM(r_stats.score_raw) / NULLIF(SUM(r_stats.ratings_count), 0), 2), 0) as score'),
                 DB::raw('COALESCE(SUM(r_stats.ratings_count), 0) as total_ratings'),
                 DB::raw('COALESCE(SUM(i_stats.issues_count), 0) as total_issues')
             )
