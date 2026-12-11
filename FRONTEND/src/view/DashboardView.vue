@@ -1,30 +1,52 @@
 <script setup>
+import { onMounted } from "vue";
 import NavBar from "../components/NavBar.vue";
 document.title = "Dashboard - NutriTrack";
+
+import {
+  summary,
+  rankings,
+  problematic,
+  loading,
+  error,
+  fetchAllDashboardData,
+} from "../stores/dashboard";
+
+onMounted(async () => {
+  await fetchAllDashboardData();
+});
 </script>
 <template>
   <div class="app-layout">
     <NavBar />
     <main class="main-content">
       <h1>Dashboard Overview</h1>
-
+      <p v-if="error" class="error-message">
+        {{ error }}
+      </p>
       <div class="grid-4">
         <div class="card metric-card">
           <span class="metric-title">Total Providers</span>
-          <span class="metric-value">1,248</span>
+          <span class="metric-value">{{
+            loading ? "..." : summary.total_provider
+          }}</span>
         </div>
         <div class="card metric-card">
           <span class="metric-title">Total Ratings</span>
-          <span class="metric-value">45,210</span>
+          <span class="metric-value">{{
+            loading ? "..." : summary.total_ratings
+          }}</span>
         </div>
         <div class="card metric-card">
           <span class="metric-title">Total Issues Reported</span>
-          <span class="metric-value">84</span>
+          <span class="metric-value">{{
+            loading ? "..." : summary.total_issues
+          }}</span>
         </div>
         <div class="card metric-card">
           <span class="metric-title">Average Score</span>
           <span class="metric-value"
-            >4.8
+            >{{ loading ? "..." : summary.average_score }}
             <span
               style="
                 font-size: 1rem;
@@ -51,23 +73,19 @@ document.title = "Dashboard - NutriTrack";
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>FreshFoods Catering</td>
-                  <td><span class="status-badge">4.99</span></td>
-                  <td>1,204</td>
-                  <td>0</td>
+                <tr v-if="loading">
+                  <td colspan="4">Loading ranking...</td>
                 </tr>
-                <tr>
-                  <td>GreenBites Kitchen</td>
-                  <td><span class="status-badge">4.95</span></td>
-                  <td>940</td>
-                  <td>1</td>
+                <tr v-else v-for="item in rankings" :key="item.provider_id">
+                  <td>{{ item.provider_name }}</td>
+                  <td>
+                    <span class="status-badge">{{ item.score }}</span>
+                  </td>
+                  <td>{{ item.total_ratings }}</td>
+                  <td>{{ item.total_issues }}</td>
                 </tr>
-                <tr>
-                  <td>EduMeal Partners</td>
-                  <td><span class="status-badge">4.91</span></td>
-                  <td>856</td>
-                  <td>0</td>
+                <tr v-if="!loading && rankings.length === 0">
+                  <td colspan="4">No ranking data available.</td>
                 </tr>
               </tbody>
             </table>
@@ -87,23 +105,19 @@ document.title = "Dashboard - NutriTrack";
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>QuickServe Foods</td>
-                  <td><span class="status-badge warning">3.10</span></td>
-                  <td>412</td>
-                  <td>14</td>
+                <tr v-if="loading">
+                  <td colspan="4">Loading problematic providers...</td>
                 </tr>
-                <tr>
-                  <td>Metro Lunch Co.</td>
-                  <td><span class="status-badge warning">3.45</span></td>
-                  <td>320</td>
-                  <td>9</td>
+                <tr v-else v-for="item in problematic" :key="item.provider_id">
+                  <td>{{ item.provider_name }}</td>
+                  <td>
+                    <span class="status-badge warning">{{ item.score }}</span>
+                  </td>
+                  <td>{{ item.total_ratings }}</td>
+                  <td>{{ item.total_issues }}</td>
                 </tr>
-                <tr>
-                  <td>CaterPro Local</td>
-                  <td><span class="status-badge warning">3.60</span></td>
-                  <td>510</td>
-                  <td>7</td>
+                <tr v-if="!loading && problematic.length === 0">
+                  <td colspan="4">No problematic provider data available.</td>
                 </tr>
               </tbody>
             </table>

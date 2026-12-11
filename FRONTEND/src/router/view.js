@@ -11,7 +11,7 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: "/", redirect: "/login" },
-    { path: "/*", component: NotFoundView },
+    { path: "/:pathMatch(.*)*", component: NotFoundView },
     {
       path: "/login",
       name: "login",
